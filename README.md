@@ -17,7 +17,7 @@ For the intended frosted-glass and rounded-window look, install these two extens
 
 Open your terminal and run:
 
-    git clone https://github.com
+    git clone https://github.com/legitimate-g/GoldenGlass
     cd GoldenGlass
     chmod +x install.sh
     ./install.sh
