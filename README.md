@@ -1,4 +1,5 @@
 # GoldenGlass
+![GoldenGlass Preview](preview.png)
 
 A smoked-glass, rounded-corner fork of the **CBlack** theme for Linux Mint (Cinnamon, GTK3, and GTK4/Libadwaita).
 
