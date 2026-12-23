@@ -27,4 +27,5 @@ Then open **System Settings > Themes** and select **GoldenGlass** under **Deskto
 
 ## Credits
 Forked from **CBlack** (licensed under the original author's terms; see `LICENSE`/`COPYING`).
+LLM utilization for most modifications.
 
