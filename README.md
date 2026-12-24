@@ -28,8 +28,9 @@ Then open **System Settings > Themes** and select **GoldenGlass** under **Deskto
 ## Usage & Setup (recommended)
 1. Place all applets except menu & grouped window list in top bar.
 2. Place menu & grouped window list in **center** *(green)* area of bottom panel.
-3. Install **Blur Cinnamon** & **Rounded Corners**, adjust rounding to 16px and blurring as needed.
-4. Tweak or modify included GTK 4 & 3 CSS files as needed to your preferences!
+3. Set bottom panel to max height and hide automatically 
+4. Install **Blur Cinnamon** & **Rounded Corners**, adjust rounding to 16px and blurring as needed.
+5. Tweak or modify included GTK 4 & 3 CSS files as needed to your preferences!
 
 ## Credits
 Forked from **CBlack** (licensed under the original author's terms; see `LICENSE`/`COPYING`).
