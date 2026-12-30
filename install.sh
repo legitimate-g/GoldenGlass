@@ -40,9 +40,11 @@ for component in "${THEME_COMPONENTS[@]}"; do
     cp -a -- "${SCRIPT_DIR}/${component}" "$THEME_DIR/"
 done
 cp -a -- "${SCRIPT_DIR}/index.theme" "$THEME_DIR/"
-if [[ -f "${SCRIPT_DIR}/metadata.json" ]]; then
-    cp -a -- "${SCRIPT_DIR}/metadata.json" "$THEME_DIR/"
-fi
+for file in metadata.json LICENSE; do
+    if [[ -f "${SCRIPT_DIR}/${file}" ]]; then
+        cp -a -- "${SCRIPT_DIR}/${file}" "$THEME_DIR/"
+    fi
+done
 
 # GTK4/Libadwaita also reads user CSS from ~/.config/gtk-4.0.
 # Copy the stylesheet and its relative assets into that directory.
