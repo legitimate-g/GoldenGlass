@@ -103,7 +103,7 @@ if [[ "$install_expo" == ask ]]; then
 fi
 
 if [[ "$install_expo" == yes ]]; then
-    for file in extension.js metadata.json; do
+    for file in extension.js metadata.json icon.png; do
         [[ -f "${EXPO_SOURCE_DIR}/${file}" ]] || fail "The theme was installed, but ${EXPO_UUID}/${file} is missing."
     done
     mkdir -p -- "$EXPO_DIR"
