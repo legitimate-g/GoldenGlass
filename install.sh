@@ -6,6 +6,9 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 THEME_DIR="${HOME}/.themes/${THEME_NAME}"
 GTK4_CONFIG_DIR="${HOME}/.config/gtk-4.0"
 GTK4_SOURCE_DIR="${SCRIPT_DIR}/gtk-4.0"
+EXPO_UUID="RoundedExpo@legit"
+EXPO_SOURCE_DIR="${SCRIPT_DIR}/${EXPO_UUID}"
+EXPO_DIR="${HOME}/.local/share/cinnamon/extensions/${EXPO_UUID}"
 
 fail() {
     printf 'Error: %s\n' "$*" >&2
@@ -19,6 +22,22 @@ on_error() {
     exit "$status"
 }
 trap on_error ERR
+
+usage() {
+    printf 'Usage: bash install.sh [--rounded-expo | --no-rounded-expo]\n'
+    printf '  --rounded-expo      Also install the optional Rounded Expo extension\n'
+    printf '  --no-rounded-expo   Install only the theme, without asking\n'
+}
+
+install_expo=ask
+for arg in "$@"; do
+    case "$arg" in
+        --rounded-expo) install_expo=yes ;;
+        --no-rounded-expo) install_expo=no ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; fail "Unknown option: ${arg}" ;;
+    esac
+done
 
 # Validate the repository layout before changing anything.
 [[ -f "${SCRIPT_DIR}/index.theme" ]] || fail "index.theme was not found. Run this script from the GoldenGlass repository or extracted theme directory."
@@ -55,6 +74,47 @@ if [[ -f "${GTK4_CONFIG_DIR}/gtk.css" ]] && ! cmp -s -- "${GTK4_SOURCE_DIR}/gtk.
     printf 'Existing GTK4 stylesheet backed up to:\n  %s\n' "$backup"
 fi
 cp -a -- "${GTK4_SOURCE_DIR}/." "$GTK4_CONFIG_DIR/"
+
+# Optional: a theme can't clip the workspaces to their rounded frames, but this
+# extension can. It runs code inside Cinnamon, so only install it when asked to.
+enable_expo() {
+    local current updated
+    command -v gsettings >/dev/null || return 1
+    current="$(gsettings get org.cinnamon enabled-extensions 2>/dev/null)" || return 1
+    case "$current" in
+        *"'${EXPO_UUID}'"*) return 0 ;;
+        "@as []"|"[]") updated="['${EXPO_UUID}']" ;;
+        "["*"]") updated="${current%]}, '${EXPO_UUID}']" ;;
+        *) return 1 ;;
+    esac
+    gsettings set org.cinnamon enabled-extensions "$updated"
+}
+
+if [[ "$install_expo" == ask ]]; then
+    install_expo=no
+    if [[ -t 0 && -f "${EXPO_SOURCE_DIR}/extension.js" ]]; then
+        printf '\nIn the workspace switcher (Expo), workspace corners stick out past their rounded frames.\n'
+        printf 'The optional Rounded Expo extension fixes this (made for Cinnamon 6.6).\n'
+        read -r -p 'Install and enable it? [y/N] ' reply || reply=""
+        if [[ "$reply" =~ ^[Yy]([Ee][Ss])?$ ]]; then
+            install_expo=yes
+        fi
+    fi
+fi
+
+if [[ "$install_expo" == yes ]]; then
+    for file in extension.js metadata.json; do
+        [[ -f "${EXPO_SOURCE_DIR}/${file}" ]] || fail "The theme was installed, but ${EXPO_UUID}/${file} is missing."
+    done
+    mkdir -p -- "$EXPO_DIR"
+    cp -a -- "${EXPO_SOURCE_DIR}/." "$EXPO_DIR/"
+    printf '\nRounded Expo installed to:\n  %s\n' "$EXPO_DIR"
+    if enable_expo; then
+        printf 'Rounded Expo is enabled. You can turn it off in System Settings > Extensions.\n'
+    else
+        printf 'Enable it in System Settings > Extensions.\n'
+    fi
+fi
 
 printf '\n%s installed successfully.\n' "$THEME_NAME"
 printf 'Theme files: %s\n' "$THEME_DIR"
